@@ -1,7 +1,13 @@
-// JoyShuffle Web SDK v0.1.0 · MIT
+// JoyShuffle Web SDK v0.2.0 · MIT
 (() => {
   "use strict";
   const script = document.currentScript;
+  // A claim tag is static evidence for the server. Never start analytics here.
+  if (script?.hasAttribute("data-claim")) {
+    if (!script.hasAttribute("data-install") && script.dataset.claim)
+      window.dispatchEvent(new Event("joyshuffle:claim-ready"));
+    return;
+  }
   const key = script?.dataset.install;
   if (!key || window.JoyShuffle || !globalThis.crypto?.randomUUID) return;
   const endpoint =

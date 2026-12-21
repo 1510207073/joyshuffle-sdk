@@ -12,6 +12,11 @@ export interface JoyShuffleSDK {
   feedback(message: string): Promise<boolean>;
 }
 declare global {
+  interface WindowEventMap {
+    /** Claim snippet loaded locally. This does not confirm ownership. */
+    "joyshuffle:claim-ready": Event;
+    "joyshuffle:ready": Event;
+  }
   interface Window {
     JoyShuffle?: JoyShuffleSDK;
   }

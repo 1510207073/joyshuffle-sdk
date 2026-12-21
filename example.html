@@ -1,10 +1,15 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JoyShuffle SDK example</title>
+<!-- To claim the listed page first, paste ONE generated SDK or Meta tag here.
+     Remove it after approval, then configure the analytics script below. -->
+</head>
+<body>
 <h1>One round</h1>
-<p>Replace YOUR_INSTALL_ID. Serve this file on your verified game origin.</p>
+<p>Replace YOUR_INSTALL_ID and uncomment the installation script. Serve this file on your verified game origin.</p>
 <p>Optional analytics send daily browser counts, page and round activity to JoyShuffle for 30 days. Your choice and a daily random identifier are saved on this browser.</p>
 <label><input type="checkbox" id="opt" disabled>Allow analytics</label>
 <button id="play">Start round</button>
@@ -37,5 +42,8 @@ document.querySelector('#suggest').onsubmit = async event => {
   info.textContent = sent ? 'Sent' : 'Could not send';
 };
 </script>
+<!-- Uncomment only after replacing YOUR_INSTALL_ID with the installation ID.
 <script async src="./joyshuffle.js" data-install="YOUR_INSTALL_ID" data-endpoint="https://joyshuffle.com"></script>
+-->
+</body>
 </html>

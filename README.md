@@ -2,14 +2,34 @@
 
 Add opt-in game analytics and a private feedback channel to your own browser game. The SDK is dependency-free and runs without a player login. [中文指南](README.zh.md) · [Example](example.html) · [Inkline Five](https://inkline-five.shaper25.chatgpt.site/)
 
-## Install
+## Claim a game
 
-1. Sign in at [JoyShuffle](https://joyshuffle.com/en). Claim your game from its listing. After approval open [My games](https://joyshuffle.com/en/library?tab=works), choose **SDK · Game analytics** and enable it.
+Sign in to [JoyShuffle](https://joyshuffle.com/en), open the game listing and select **Claim this game**. Pick **one** method. Copy the generated tag into the original HTML `<head>` at the exact listed URL. The examples below use a placeholder in place of your claim code.
+
+**SDK (recommended)** if you plan to add analytics or private feedback later.
+
+```html
+<script async src="https://joyshuffle.com/sdk/joyshuffle-0.2.0.js" data-claim="YOUR_CLAIM_CODE"></script>
+```
+
+**Meta tag** for verification without a script.
+
+```html
+<meta name="joyshuffle-creator-verification" content="YOUR_CLAIM_CODE">
+```
+
+Publish, then return to the request within seven days, select the same method and click **Verify website**. You can resume in [My games](https://joyshuffle.com/en/library?tab=works). JoyShuffle fetches the listed page without running JavaScript. If verification fails, check that the HTTPS page is public without redirects. Use View Source and keep exactly one current proof near the start of the head. For expired requests, apply again and replace the old tag.
+
+Use the official script URL for SDK verification. Claim mode does not collect analytics or access browser storage. The optional `joyshuffle:claim-ready` event only signals local script loading. Check approval on JoyShuffle. You may remove the tag after verification.
+
+## Optional analytics and private feedback
+
+1. After verification, open [My games](https://joyshuffle.com/en/library?tab=works), choose **SDK · Game analytics** and enable it. Replace your claim tag with the installation snippet. Never combine `data-claim` and `data-install` on one tag.
 2. Copy the HTML snippet for your game. The public installation ID only accepts writes from the configured site origin. Keep account credentials out of client code. Each installation belongs to a single game.
 3. Put the snippet on the game page. Replace the placeholder below with your own installation ID. Use the ready event for asynchronously loaded code. No analytics are collected by default.
 
 ```html
-<script async src="https://joyshuffle.com/sdk/joyshuffle-0.1.0.js"
+<script async src="https://joyshuffle.com/sdk/joyshuffle-0.2.0.js"
         data-install="YOUR_INSTALL_ID"></script>
 ```
 
@@ -44,6 +64,6 @@ See [types](joyshuffle.d.ts) for supported modes and results. Wait for `window.J
 - Explain the data collection to players, offer withdrawal, and request feedback separately. The SDK does not capture moves, keystrokes or page URLs in event bodies. No third-party cookies are sent with the event request.
 - Disable the installation in My games to stop writes and hide its reports. Re-enabling creates a new ID. Remove the snippet and hooks to uninstall. Keep a copy of your prior release to roll back.
 
-## Release 0.1.0
+## Release 0.2.0
 
-Initial browser release. No build or npm package required. Download the tagged files or use the versioned script. The MIT license covers this client library. The hosted analytics service and games are separate. [Contact](mailto:contact@joyshuffle.com)
+Adds optional site verification. Existing 0.1.0 installations remain supported. No build or npm package required. Download the tagged files or use the versioned script. The MIT license covers this client library. The hosted analytics service and games are separate. [Contact](mailto:contact@joyshuffle.com)
