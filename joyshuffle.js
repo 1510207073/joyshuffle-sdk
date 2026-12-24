@@ -1,4 +1,4 @@
-// JoyShuffle Web SDK v0.3.0 · MIT
+// JoyShuffle Web SDK v0.4.0 · MIT
 (() => {
   "use strict";
   const script = document.currentScript;
@@ -486,6 +486,660 @@
     return dispose;
   }
 
+  // prettier-ignore
+  const shareStrings = {
+    "zh": {
+      "computer": "人机对弈",
+      "local": "双人对弈",
+      "draw": "平局",
+      "moves": "总手数",
+      "result": "对局结果",
+      "share": "分享战绩",
+      "preview": "战绩预览",
+      "copy": "复制文字",
+      "copied": "已复制战绩和游戏链接",
+      "manual": "请选择下方文字，手动复制。",
+      "save": "保存图片",
+      "fileError": "暂时无法生成图片，请复制文字。",
+      "safe": "只分享战绩和游戏链接，棋谱和个人信息留在本机。",
+      "cancel": "取消",
+      "black": "黑棋获胜",
+      "white": "白棋获胜",
+      "win": "胜利",
+      "loss": "惜败",
+      "beatComputer": "战胜电脑",
+      "computerWon": "电脑获胜",
+      "solo": "单人",
+      "multi": "多人",
+      "score": "得分"
+    },
+    "en": {
+      "computer": "vs Computer",
+      "local": "Two players",
+      "draw": "Draw",
+      "moves": "Moves",
+      "result": "Game result",
+      "share": "Share result",
+      "preview": "Result preview",
+      "copy": "Copy text",
+      "copied": "Result and link copied",
+      "manual": "Select the text below to copy it manually.",
+      "save": "Save image",
+      "fileError": "Image unavailable. Copy the text instead.",
+      "safe": "Only the result and game link are shared. Moves and personal details stay private.",
+      "cancel": "Cancel",
+      "black": "Black wins",
+      "white": "White wins",
+      "win": "Victory",
+      "loss": "Defeat",
+      "beatComputer": "Beat the computer",
+      "computerWon": "Computer wins",
+      "solo": "Solo",
+      "multi": "Multiplayer",
+      "score": "Score"
+    },
+    "it": {
+      "computer": "Contro il PC",
+      "local": "Due giocatori",
+      "draw": "Pareggio",
+      "moves": "Mosse",
+      "result": "Risultato",
+      "share": "Condividi risultato",
+      "preview": "Anteprima risultato",
+      "copy": "Copia testo",
+      "copied": "Risultato e link copiati",
+      "manual": "Seleziona il testo qui sotto e copialo a mano.",
+      "save": "Salva immagine",
+      "fileError": "Immagine non disponibile. Copia il testo.",
+      "safe": "Condividi solo il risultato e il link al gioco. Mosse e dati personali restano privati.",
+      "cancel": "Annulla",
+      "black": "Vince il nero",
+      "white": "Vince il bianco",
+      "win": "Vittoria",
+      "loss": "Sconfitta",
+      "beatComputer": "Computer battuto",
+      "computerWon": "Vince il computer",
+      "solo": "Singolo",
+      "multi": "Multigiocatore",
+      "score": "Punti"
+    },
+    "nl": {
+      "computer": "Tegen de pc",
+      "local": "Twee spelers",
+      "draw": "Gelijkspel",
+      "moves": "Zetten",
+      "result": "Uitslag",
+      "share": "Uitslag delen",
+      "preview": "Voorbeeld van uitslag",
+      "copy": "Tekst kopiëren",
+      "copied": "Uitslag en link gekopieerd",
+      "manual": "Selecteer de tekst hieronder en kopieer deze zelf.",
+      "save": "Afbeelding opslaan",
+      "fileError": "Afbeelding niet beschikbaar. Kopieer de tekst.",
+      "safe": "Je deelt alleen de uitslag en de spellink. Zetten en persoonsgegevens blijven privé.",
+      "cancel": "Annuleren",
+      "black": "Zwart wint",
+      "white": "Wit wint",
+      "win": "Gewonnen",
+      "loss": "Verloren",
+      "beatComputer": "Computer verslagen",
+      "computerWon": "Computer wint",
+      "solo": "Solo",
+      "multi": "Multiplayer",
+      "score": "Score"
+    },
+    "ja": {
+      "computer": "コンピューター戦",
+      "local": "ふたり対戦",
+      "draw": "引き分け",
+      "moves": "手数",
+      "result": "対局結果",
+      "share": "結果を共有",
+      "preview": "共有プレビュー",
+      "copy": "テキストをコピー",
+      "copied": "結果とリンクをコピーしました",
+      "manual": "下の文章を選択してコピーしてください。",
+      "save": "画像を保存",
+      "fileError": "画像を作成できません。テキストをコピーしてください。",
+      "safe": "共有するのは結果とリンクだけです。棋譜や個人情報は含みません。",
+      "cancel": "キャンセル",
+      "black": "黒の勝ち",
+      "white": "白の勝ち",
+      "win": "勝利",
+      "loss": "敗北",
+      "beatComputer": "コンピューターに勝利",
+      "computerWon": "コンピューターの勝ち",
+      "solo": "ひとり",
+      "multi": "マルチプレイ",
+      "score": "スコア"
+    },
+    "hu": {
+      "computer": "Gép ellen",
+      "local": "Két játékos",
+      "draw": "Döntetlen",
+      "moves": "Lépések",
+      "result": "Eredmény",
+      "share": "Eredmény megosztása",
+      "preview": "Előnézet",
+      "copy": "Szöveg másolása",
+      "copied": "Eredmény és link másolva",
+      "manual": "Jelöld ki és másold ki az alábbi szöveget.",
+      "save": "Kép mentése",
+      "fileError": "A kép nem érhető el. Másold ki a szöveget.",
+      "safe": "Csak az eredmény és a játék linkje kerül megosztásra. A lépések és a személyes adatok privátak maradnak.",
+      "cancel": "Mégse",
+      "black": "Fekete nyert",
+      "white": "Fehér nyert",
+      "win": "Győzelem",
+      "loss": "Vereség",
+      "beatComputer": "Győzelem a gép ellen",
+      "computerWon": "A gép nyert",
+      "solo": "Egyéni",
+      "multi": "Többjátékos",
+      "score": "Pontszám"
+    },
+    "es": {
+      "computer": "Contra la PC",
+      "local": "Dos jugadores",
+      "draw": "Empate",
+      "moves": "Jugadas",
+      "result": "Resultado",
+      "share": "Compartir resultado",
+      "preview": "Vista previa",
+      "copy": "Copiar texto",
+      "copied": "Resultado y enlace copiados",
+      "manual": "Selecciona el texto de abajo y cópialo.",
+      "save": "Guardar imagen",
+      "fileError": "No se pudo crear la imagen. Copia el texto.",
+      "safe": "Solo se comparten el resultado y el enlace. Las jugadas y los datos personales son privados.",
+      "cancel": "Cancelar",
+      "black": "Ganan las negras",
+      "white": "Ganan las blancas",
+      "win": "Victoria",
+      "loss": "Derrota",
+      "beatComputer": "Victoria ante la PC",
+      "computerWon": "Gana la máquina",
+      "solo": "Individual",
+      "multi": "Multijugador",
+      "score": "Puntos"
+    },
+    "fr": {
+      "computer": "Contre le PC",
+      "local": "Deux joueurs",
+      "draw": "Match nul",
+      "moves": "Coups",
+      "result": "Résultat",
+      "share": "Partager le résultat",
+      "preview": "Aperçu du résultat",
+      "copy": "Copier le texte",
+      "copied": "Résultat et lien copiés",
+      "manual": "Sélectionnez et copiez le texte ci-dessous.",
+      "save": "Enregistrer l’image",
+      "fileError": "Image indisponible. Copiez le texte.",
+      "safe": "Seuls le résultat et le lien sont partagés. Vos coups et données personnelles restent privés.",
+      "cancel": "Annuler",
+      "black": "Les noirs gagnent",
+      "white": "Les blancs gagnent",
+      "win": "Victoire",
+      "loss": "Défaite",
+      "beatComputer": "Victoire face au PC",
+      "computerWon": "Le PC gagne",
+      "solo": "Solo",
+      "multi": "Multijoueur",
+      "score": "Score"
+    },
+    "de": {
+      "computer": "Gegen PC",
+      "local": "Zu zweit",
+      "draw": "Unentschieden",
+      "moves": "Züge",
+      "result": "Ergebnis",
+      "share": "Ergebnis teilen",
+      "preview": "Vorschau",
+      "copy": "Text kopieren",
+      "copied": "Ergebnis und Link kopiert",
+      "manual": "Markiere und kopiere den Text unten.",
+      "save": "Bild speichern",
+      "fileError": "Bild nicht verfügbar. Kopiere den Text.",
+      "safe": "Nur Ergebnis und Spiellink werden geteilt. Spielzüge und persönliche Daten bleiben privat.",
+      "cancel": "Abbrechen",
+      "black": "Schwarz gewinnt",
+      "white": "Weiß gewinnt",
+      "win": "Sieg",
+      "loss": "Niederlage",
+      "beatComputer": "PC besiegt",
+      "computerWon": "PC gewinnt",
+      "solo": "Einzelspieler",
+      "multi": "Mehrspieler",
+      "score": "Punkte"
+    },
+    "ko": {
+      "computer": "컴퓨터 대전",
+      "local": "2인 대전",
+      "draw": "무승부",
+      "moves": "총 수",
+      "result": "대국 결과",
+      "share": "결과 공유",
+      "preview": "공유 미리보기",
+      "copy": "텍스트 복사",
+      "copied": "결과와 링크를 복사했습니다",
+      "manual": "아래 글을 선택해 직접 복사하세요.",
+      "save": "이미지 저장",
+      "fileError": "이미지를 만들 수 없습니다. 텍스트를 복사하세요.",
+      "safe": "결과와 게임 링크만 공유합니다. 기보와 개인 정보는 포함하지 않습니다.",
+      "cancel": "취소",
+      "black": "흑 승리",
+      "white": "백 승리",
+      "win": "승리",
+      "loss": "패배",
+      "beatComputer": "컴퓨터에 승리",
+      "computerWon": "컴퓨터 승리",
+      "solo": "싱글 플레이",
+      "multi": "멀티플레이",
+      "score": "점수"
+    },
+    "tr": {
+      "computer": "Bilgisayara karşı",
+      "local": "İki oyuncu",
+      "draw": "Berabere",
+      "moves": "Hamle",
+      "result": "Oyun sonucu",
+      "share": "Sonucu paylaş",
+      "preview": "Sonuç önizlemesi",
+      "copy": "Metni kopyala",
+      "copied": "Sonuç ve bağlantı kopyalandı",
+      "manual": "Aşağıdaki metni seçip kopyalayın.",
+      "save": "Görseli kaydet",
+      "fileError": "Görsel oluşturulamadı. Metni kopyalayın.",
+      "safe": "Yalnızca sonuç ve oyun bağlantısı paylaşılır. Hamleler ve kişisel bilgiler gizli kalır.",
+      "cancel": "İptal",
+      "black": "Siyah kazandı",
+      "white": "Beyaz kazandı",
+      "win": "Zafer",
+      "loss": "Yenilgi",
+      "beatComputer": "Bilgisayarı yendin",
+      "computerWon": "Bilgisayar kazandı",
+      "solo": "Tek oyuncu",
+      "multi": "Çok oyuncu",
+      "score": "Puan"
+    }
+  };
+  const shares = new WeakMap();
+  function shareResult(input) {
+    if (!input || typeof input !== "object") return;
+    const {
+      slug,
+      title,
+      result,
+      moves,
+      score,
+      mode = "solo",
+      theme = "arcade",
+    } = input;
+    if (
+      typeof slug !== "string" ||
+      !/^[a-z0-9][a-z0-9-]{0,119}$/.test(slug) ||
+      typeof title !== "string" ||
+      !title.trim() ||
+      title.length > 160 ||
+      /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]|:\/\//.test(title) ||
+      slug.includes(key) ||
+      title.includes(key) ||
+      !["win", "loss", "draw", "black", "white"].includes(result) ||
+      !["solo", "multi", "computer", "local"].includes(mode) ||
+      !["arcade", "gomoku"].includes(theme)
+    )
+      return;
+    if ((moves == null) === (score == null)) return;
+    const value = moves ?? score;
+    if (!Number.isSafeInteger(value) || value < 0) return;
+    if (theme === "gomoku") {
+      if (
+        !["computer", "local"].includes(mode) ||
+        moves == null ||
+        moves < 9 ||
+        moves > 225
+      )
+        return;
+      const outcomes =
+        mode === "computer" ? ["win", "loss"] : ["black", "white"];
+      if (
+        result === "draw"
+          ? moves !== 225
+          : outcomes[moves % 2 === 1 ? 0 : 1] !== result
+      )
+        return;
+    }
+    const requested = String(
+      input.locale ||
+        document.documentElement.lang ||
+        navigator.language ||
+        "en",
+    )
+      .toLowerCase()
+      .split(/[-_]/)[0];
+    const lang = Object.hasOwn(shareStrings, requested) ? requested : "en";
+    const t = shareStrings[lang];
+    const label =
+      mode === "computer" && (result === "win" || result === "loss")
+        ? t[result === "win" ? "beatComputer" : "computerWon"]
+        : t[result];
+    const count = (moves == null ? t.score : t.moves) + " " + value;
+    return {
+      lang,
+      t,
+      slug,
+      theme,
+      title: title.trim(),
+      label,
+      count,
+      mode: t[mode],
+      url: "https://joyshuffle.com/" + lang + "/games/" + slug,
+      text: title.trim() + " · " + t[mode] + "\n" + label + " · " + count,
+      light: result === "white" || result === "loss",
+      draw: result === "draw",
+    };
+  }
+  // The five stones are a fixed illustration, never a reconstruction of a move.
+  function paint(canvas, score) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return false;
+    const cream = "#f1f1e4",
+      lime = "#d0ed9e";
+    const wash = ctx.createLinearGradient(0, 0, 1200, 500);
+    wash.addColorStop(0, "#151e18");
+    wash.addColorStop(0.73, "#263b2b");
+    wash.addColorStop(1, "#3c5435");
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, 1200, 675);
+    const line = (x1, y1, x2, y2, color, width) => {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    };
+    const disc = (x, y, r, fill) => {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+    };
+    const type = (value, x, y, weight, size, color, width) => {
+      ctx.fillStyle = color;
+      do {
+        ctx.font = weight + " " + size + "px system-ui, sans-serif";
+        size -= 2;
+      } while (size > 20 && ctx.measureText(value).width > width);
+      ctx.fillText(value, x, y, width);
+    };
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, 1200, 540);
+    ctx.clip();
+    const grid = ctx.createLinearGradient(550, 0, 1200, 0);
+    grid.addColorStop(0, "#daedab00");
+    grid.addColorStop(1, "#daedab55");
+    for (let i = -2; i < 6; i++) {
+      const x = 716 + i * 94,
+        y = 454 - i * 94;
+      line(x, 0, x, 540, grid, 2);
+      line(530, y, 1200, y, grid, 2);
+    }
+    if (score.theme === "gomoku") {
+      line(640, 530, 1170, 0, lime, 4);
+      for (let i = 0; i < 5; i++) {
+        const x = 716 + i * 94,
+          y = 454 - i * 94;
+        const white = score.draw ? i % 2 : score.light;
+        const stone = ctx.createRadialGradient(x - 15, y - 20, 3, x, y, 44);
+        stone.addColorStop(0, white ? "#fffef2" : "#50554b");
+        stone.addColorStop(0.48, white ? "#f3e9cf" : "#242822");
+        stone.addColorStop(1, white ? "#b6a486" : "#070a07");
+        ctx.save();
+        ctx.shadowColor = "#090e09bb";
+        ctx.shadowOffsetY = 9;
+        ctx.shadowBlur = 14;
+        disc(x, y, 41, stone);
+        ctx.restore();
+        if (i === 4) {
+          ctx.beginPath();
+          ctx.arc(x, y, 51, 0, Math.PI * 2);
+          ctx.strokeStyle = lime;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          disc(x, y, 8, white ? "#36462a" : lime);
+        }
+      }
+    } else {
+      // Stepped pixels form a trophy. No host assets or screenshots are read.
+      const rows = [
+        "001111100",
+        "011111110",
+        "110111011",
+        "111111111",
+        "111000111",
+        "011111110",
+        "001111100",
+        "000111000",
+        "001111100",
+        "011111110",
+      ];
+      rows.forEach((row, y) =>
+        [...row].forEach((pixel, x) => {
+          if (pixel === "0") return;
+          ctx.fillStyle = x + y < 6 ? cream : y < 7 ? lime : "#99c574";
+          ctx.fillRect(736 + x * 40, 70 + y * 40, 36, 36);
+        }),
+      );
+    }
+    ctx.restore();
+    line(68, 62, 116, 110, lime, 3);
+    disc(76, 70, 10, lime);
+    disc(108, 102, 10, lime);
+    type(score.title, 142, 100, 700, 42, cream, 470);
+    type(score.mode, 66, 234, 550, 36, lime, 545);
+    type(score.label, 60, 361, 800, 100, cream, 557);
+    type(score.count, 66, 458, 600, 48, "#d6decd", 555);
+    line(64, 540, 1136, 540, "#b6cca263", 2);
+    type("JoyShuffle", 65, 624, 800, 41, lime, 266);
+    ctx.textAlign = "right";
+    type(score.url.replace("https://", ""), 1136, 620, 500, 33, cream, 786);
+    ctx.textAlign = "left";
+    return true;
+  }
+
+  function mountShare(container, options) {
+    const noop = () => {};
+    if (!(container instanceof HTMLElement)) return noop;
+    shares.get(container)?.();
+    const score = shareResult(options);
+    if (!score) return noop;
+    const host = document.createElement("div");
+    if (!host.attachShadow || !window.HTMLDialogElement) return noop;
+    const root = host.attachShadow({ mode: "open" });
+    host.lang = score.lang;
+    // Static markup only. All other values go through textContent, value or canvas.
+    try {
+      root.innerHTML = `<button hidden type="button" id="share-open" aria-haspopup="dialog">
+          <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 15V3m-4 4 4-4 4 4M5 11H3v10h18V11h-2"/></svg><span id="share-open-label"></span>
+        </button>
+        <dialog id="share-box" aria-labelledby="share-title" aria-describedby="share-safe">
+      <div class="share-head">
+        <h2 id="share-title"></h2>
+        <button id="share-close" type="button" autofocus><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      </div>
+      <canvas id="share-image" width="1200" height="675" aria-hidden="true"></canvas>
+      <p id="share-note" role="status" aria-live="polite"></p>
+      <textarea id="share-text" rows="3" readonly spellcheck="false"></textarea>
+      <p id="share-safe"></p>
+      <div class="share-actions">
+        <button type="button" id="share-copy"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M14 5V3H3v11h2"/></svg><span id="share-copy-label"></span></button>
+        <button type="button" id="share-save"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span id="share-save-label"></span></button>
+        <button type="button" id="share-native" hidden><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 15V3m-4 4 4-4 4 4M5 11H3v10h18V11h-2"/></svg><span id="share-native-label"></span></button>
+      </div>
+    </dialog>
+    `;
+    } catch {
+      return noop;
+    }
+    const style = document.createElement("style");
+    if (script.nonce) style.nonce = script.nonce;
+    style.textContent = `:host{display:block;color-scheme:dark;color:#eeeee6;font:16px system-ui,sans-serif}*{box-sizing:border-box}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,textarea:focus-visible{outline:2px solid #c6df9d;outline-offset:2px}[hidden]{display:none!important}
+#share-open:not([hidden]), .share-actions button:not([hidden]), #share-close {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid #4b574a; border-radius: 10px; background: #28332b;
+  min-height: 45px; font-size: .92rem; font-weight: 600; padding: 10px 14px;
+}
+#share-open:not([hidden]), .share-actions #share-native:not([hidden]),
+.share-actions:not(:has(#share-native:not([hidden]))) #share-copy {
+  background: var(--joy-accent,#c6df9d); border-color: transparent; color: #172114;
+}
+#share-open:not([hidden]) { margin-top: 12px; width: 100%; grid-column: 1 / -1; }
+#share-box button:enabled:hover, #share-open:hover { filter: brightness(1.12); }
+#share-box button:disabled { opacity: .65; cursor: wait; }
+#share-box button svg { flex-shrink: 0; }
+#share-box {
+  width: min(33rem, 94vw); max-height: 94dvh; padding: clamp(14px,4vw,22px);
+  background: #1b221d; color: inherit; border-radius: 22px;
+  box-shadow: 0 18px 72px #040906a6; border: 1px solid #465144;
+  overscroll-behavior: contain;
+}
+#share-box::backdrop { background: #070c09cf; backdrop-filter: blur(5px); }
+.share-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.share-head h2 { margin: 0; font-size: 1.24rem; letter-spacing: -.025em; }
+#share-close { flex: 0 0 40px; min-height: 40px; padding: 0; border-radius: 50%; }
+#share-image { width: 100%; height: auto; aspect-ratio: 16/9; border-radius: 12px; vertical-align: top; outline: 1px solid #d4f8bd24; }
+#share-text {
+  display: block; width: 100%; margin: 14px 0 0; min-height: 6.8rem;
+  box-sizing: border-box; resize: vertical; padding: 11px 13px;
+  font: inherit; font-size: .95rem; line-height: 1.55;
+  background: #121913; color: #e9ebe4; border: 1px solid #394238; border-radius: 10px;
+}
+#share-safe, #share-note { font-size: .85rem; line-height: 1.6; margin: 10px 0 18px; color: #b2b9a9; }
+#share-note { color: var(--joy-accent,#c6df9d); margin: 12px 0 0; text-align: center; }
+#share-note:empty { display: none; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.share-actions button { flex: 1 1 auto; overflow-wrap: anywhere; }
+#share-native:not([hidden]) { flex-basis: 100%; }
+@media (max-width: 520px) {
+  #share-text { font-size: 1rem; min-height: 9.5rem; }
+
+}
+@media (prefers-reduced-motion: no-preference) {
+  #share-box[open] { animation: reveal-result .19s ease-out; }
+  @keyframes reveal-result { from { opacity: 0; transform: translateY(8px); } }
+}
+`;
+    root.prepend(style);
+    const el = (id) => root.getElementById("share-" + id);
+    const box = el("box"),
+      open = el("open"),
+      canvas = el("image");
+    const copy = el("copy"),
+      save = el("save"),
+      native = el("native");
+    const note = el("note"),
+      output = el("text");
+    const t = score.t;
+    let session;
+    function clear() {
+      session = undefined;
+      output.value = "";
+      note.textContent = "";
+      canvas.width = 1200;
+    }
+    function manual() {
+      output.focus();
+      output.select();
+      note.textContent = t.manual;
+    }
+    el("close").onclick = () => box.close();
+    box.addEventListener("close", () => {
+      if (!box.open) clear();
+    });
+    open.onclick = () => {
+      if (box.open || !host.isConnected) return;
+
+      clear();
+      session = {};
+      el("title").textContent = t.preview;
+      el("safe").textContent = t.safe;
+      el("close").setAttribute("aria-label", t.cancel);
+      el("copy-label").textContent = t.copy;
+      el("save-label").textContent = t.save;
+      el("native-label").textContent = t.share;
+      output.setAttribute("aria-label", t.result);
+      output.value = score.text + "\n" + score.url;
+      native.hidden = typeof navigator.share !== "function";
+      copy.disabled = native.disabled = save.disabled = false;
+      let painted = false;
+      try {
+        painted = paint(canvas, score);
+      } catch {
+        /* Text works without a canvas. */
+      }
+      save.hidden = canvas.hidden = !painted;
+      box.showModal();
+    };
+    copy.onclick = async () => {
+      const active = session;
+      if (!active) return;
+      copy.disabled = true;
+      try {
+        await navigator.clipboard.writeText(score.text + "\n" + score.url);
+        if (session === active) note.textContent = t.copied;
+      } catch {
+        if (session === active) manual();
+      } finally {
+        if (session === active) copy.disabled = false;
+      }
+    };
+    native.onclick = async () => {
+      const active = session;
+      if (!active) return;
+      const { title, text, url } = score;
+      native.disabled = true;
+      note.textContent = "";
+      try {
+        await navigator.share({ title, text, url });
+      } catch (error) {
+        if (session === active && error?.name !== "AbortError") manual();
+      } finally {
+        if (session === active) native.disabled = false;
+      }
+    };
+    save.onclick = () => {
+      if (!session) return;
+      note.textContent = "";
+      try {
+        const a = document.createElement("a");
+        a.download = score.slug + ".png";
+        a.href = canvas.toDataURL("image/png");
+        if (!a.href.startsWith("data:image/png")) throw Error();
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch {
+        note.textContent = t.fileError;
+      }
+    };
+
+    open.hidden = false;
+    el("open-label").textContent = t.share;
+    container.appendChild(host);
+    const dispose = () => {
+      if (shares.get(container) !== dispose) return;
+      shares.delete(container);
+      if (box.open) box.close();
+      clear();
+      host.remove();
+    };
+    shares.set(container, dispose);
+    return dispose;
+  }
+
   async function feedback(text) {
     if (typeof text !== "string" || !text.trim() || text.length > 500)
       return false;
@@ -520,6 +1174,7 @@
     },
     feedback,
     mountFeedback,
+    mountShare,
   });
   if (read(".consent") === "yes") consent(true);
   window.dispatchEvent(new Event("joyshuffle:ready"));

@@ -27,7 +27,7 @@
 1. 认领成功后，打开[我的游戏](https://joyshuffle.com/zh/library?tab=works)，选择「SDK · 游戏统计」并启用。将验证标签替换为该作品的安装代码。不要在同一个标签上同时放置 `data-claim` 和 `data-install`。
 
 ```html
-<script async src="https://joyshuffle.com/sdk/joyshuffle-0.3.0.js" data-install="YOUR_INSTALL_ID"></script>
+<script async src="https://joyshuffle.com/sdk/joyshuffle-0.4.0.js" data-install="YOUR_INSTALL_ID"></script>
 ```
 
 2. 将该作品的 HTML 代码复制到游戏页面。每个安装 ID 只用于写入。请勿把登录凭据放到前端。
@@ -41,11 +41,11 @@
 - 时间由心跳估算，隐藏和闲置超过 90 秒时暂停。香港午夜重置，跨日对局可能未完成。用户同意后，浏览器保存授权选择和安装独立的每日随机标识。存储不可用时日 UV 可能偏低。事件只用于统计，不能用于支付、发奖或判断归属。
 - 看板展示近七天指标及最近 30 条私有留言。记录满 30 天后按计划清理。停用安装后旧代码失效，历史报告隐藏，重新启用将分配新 ID。移除代码和调用即可卸载。
 
-0.3.0 新增可选的局后反馈组件，仍支持已接入的 0.1.0 和 0.2.0。认领作品时请继续使用上面的 0.2.0 验证标签，无需 npm 或构建步骤。MIT 许可仅适用于本客户端库。联系 [JoyShuffle](mailto:contact@joyshuffle.com)。
+0.4.0 新增可选的战绩分享，局后反馈继续可用。已接入的 0.1.0 至 0.3.0 仍受支持。认领作品时请继续使用上面的 0.2.0 验证标签，无需 npm 或构建步骤。MIT 许可仅适用于本客户端库。联系 [JoyShuffle](mailto:contact@joyshuffle.com)。
 
-## 可选的局后反馈 · 0.3.0
+## 可选的局后反馈 · 0.4.0
 
-在结算区添加下面的空容器。已加载上面的 0.3.0 托管脚本时无需重复引入。自行托管时，使用本包的 joyshuffle.js 和下面的脚本，填入已授权的安装 ID。
+在结算区添加下面的空容器。已加载上面的 0.4.0 托管脚本时无需重复引入。自行托管时，使用本包的 joyshuffle.js 和下面的脚本，填入已授权的安装 ID。
 
 ```html
 <div id="feedback"></div>
@@ -72,3 +72,31 @@ function onRestartOrExit() {
 - branding 默认关闭。设为 true 时显示可选的 JoyShuffle 链接，不自动跳转。容器可通过 --joy-accent 调整强调色。如站点限制内联样式，给脚本提供同时允许样式的 nonce。
 - 玩家主动发送才提交私密留言。回答与预设问题、换行合计最多 500 个 UTF-16 代码单元，自由留言仅发送回答。可在提交前预览完整内容，无须重复调用 feedback()。
 - 仅 HTTP 204 确认成功。请求失败时不确定是否送达，草稿保留至关闭或卸载，不自动重试。移除组件时调用清理函数并删除挂载调用。
+
+## 战绩分享
+
+在已验证作品的「我的游戏」中启用 SDK，打开「分享战绩」生成接入代码，或在脚本就绪后使用下面的示例。将作品路径标识和标题替换为公开目录中的信息。正常结算时调用 onFinish，传入真实结果和分数。战绩和私密反馈使用独立容器。
+```html
+<div id="joy-result"></div>
+```
+
+```js
+let clearShare;
+function onFinish(result, score) {
+  clearShare?.();
+  clearShare = window.JoyShuffle?.mountShare?.(
+    document.getElementById("joy-result"),
+    { slug: "your-game", title: "Your Game", result, mode: "solo", score }
+  );
+}
+function onUndoRestartOrExit() {
+  clearShare?.();
+  clearShare = undefined;
+}
+```
+
+- score（分数）和 moves（总步数）二选一，必须为非负安全整数。result 支持 win、loss、draw、black、white。mode 可选 solo（默认）、multi、local、computer。中途退出时无需挂载。
+- locale 支持 en、zh、it、nl、ja、hu、es、fr、de、ko、tr。默认读取网页语言，未支持的语言回退到英语。
+- 默认主题 arcade。五子棋使用 theme 为 gomoku，按 15×15 棋盘、黑先和总手数计算。双人 local 使用 black、white 或 draw，人机 computer 使用 win、loss 或 draw，平局须为 225 手。
+- 再次挂载会替换旧入口，参数无效不显示。重开、悔棋或退出前调用返回的清理函数。异步加载可参考作者面板生成的代码，监听 joyshuffle:ready 并在重开时取消等待。
+- 玩家预览战绩和对应语言的 JoyShuffle 详情链接，主动选择复制、系统分享或下载 PNG。组件不依赖统计授权，不向服务器上传战绩。只传公开游戏名，不传玩家昵称、标识、棋谱、答案或私密留言。分数由游戏提供，平台不验证成绩或确认送达。

@@ -1,3 +1,13 @@
+export type ShareOptions = {
+  /** Public listing slug and public game title only. Never include player data. */
+  slug: string;
+  title: string;
+  locale?: string;
+  mode?: "solo" | "multi" | "computer" | "local";
+  result: "win" | "loss" | "draw" | "black" | "white";
+  theme?: "arcade" | "gomoku";
+} & ({ moves: number; score?: never } | { score: number; moves?: never });
+
 export interface JoyShuffleSDK {
   readonly enabled: boolean;
   consent(accepted: boolean): void;
@@ -10,6 +20,8 @@ export interface JoyShuffleSDK {
     result?: "win" | "loss" | "draw" | "black" | "white" | "abort";
   }): void;
   /** Attach at normal round end. Call the returned function before restarting. */
+  mountShare(container: HTMLElement, options: ShareOptions): () => void;
+  /** Mount an independent, private feedback form. */
   mountFeedback(
     container: HTMLElement,
     options?: {
