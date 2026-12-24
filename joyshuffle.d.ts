@@ -21,6 +21,11 @@ export interface JoyShuffleSDK {
   }): void;
   /** Attach at normal round end. Call the returned function before restarting. */
   mountShare(container: HTMLElement, options: ShareOptions): () => void;
+  /** Request one mutually approved game at normal round end. Dispose on undo, replay or exit. */
+  mountRecommendation(
+    container: HTMLElement,
+    options?: { locale?: string },
+  ): () => void;
   /** Mount an independent, private feedback form. */
   mountFeedback(
     container: HTMLElement,

@@ -1,4 +1,4 @@
-// JoyShuffle Web SDK v0.4.0 · MIT
+// JoyShuffle Web SDK v0.5.0 · MIT
 (() => {
   "use strict";
   const script = document.currentScript;
@@ -10,10 +10,8 @@
   }
   const key = script?.dataset.install;
   if (!key || window.JoyShuffle || !globalThis.crypto?.randomUUID) return;
-  const endpoint =
-    (script.dataset.endpoint || new URL(script.src).origin) +
-    "/api/sdk/v1/" +
-    key;
+  const service = (script.dataset.endpoint || new URL(script.src).origin).replace(/\/+$/, "");
+  const endpoint = service + "/api/sdk/v1/" + key;
   const storage = "joy.sdk.1." + key;
   const id = () => crypto.randomUUID();
   const day = () => new Date(Date.now() + 28800000).toISOString().slice(0, 10);
@@ -1146,6 +1144,197 @@
     return send({ kind: "feedback", id: id(), message: text.trim() });
   }
 
+  // BEGIN synced post-round renderer
+  const partnerCards = ((base) => {
+    const active = new WeakMap();
+    return {
+      mount(element, key, language) {
+        if (!(element instanceof HTMLElement)) return () => {};
+        active.get(element)?.();
+        if (!/^[a-f0-9-]{36}$/.test(key)) return () => {};
+        const code = (
+          language ||
+          document.documentElement.lang ||
+          navigator.language ||
+          "en"
+        )
+          .split(/[-_]/)[0]
+          .toLowerCase();
+        const locale = [
+          "zh",
+          "en",
+          "it",
+          "nl",
+          "ja",
+          "hu",
+          "es",
+          "fr",
+          "de",
+          "ko",
+          "tr",
+        ].includes(code)
+          ? code
+          : "en";
+        const endpoint = base + "/api/sdk/partners/" + key;
+        const host = document.createElement("div");
+        const root = host.attachShadow({ mode: "open" });
+        host.lang = locale;
+        const abort = new AbortController();
+        let timer,
+          ticket,
+          busy = false;
+        function clear() {
+          if (active.get(element) !== clear) return;
+          active.delete(element);
+          clearTimeout(timer);
+          document.removeEventListener("visibilitychange", refresh);
+          abort.abort();
+          host.remove();
+        }
+        active.set(element, clear);
+        async function call(op, reason = "") {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            credentials: "omit",
+            referrerPolicy: "origin",
+            cache: "no-store",
+            signal: AbortSignal.any([abort.signal, AbortSignal.timeout(6500)]),
+            body: new URLSearchParams({
+              op,
+              locale,
+              reason,
+              ticket: ticket?.value || "",
+            }),
+          });
+          if (!res.ok) throw Error();
+          return res.json();
+        }
+        function render(data) {
+          const t = data.labels;
+          root.innerHTML = `<style>
+            :host{display:block;margin-block:14px;color-scheme:dark;font:14px/1.45 system-ui,sans-serif;color:#f4f6fa}
+            *{box-sizing:border-box}[hidden]{display:none!important}
+            article{border:1px solid #363b43;border-radius:18px;background:linear-gradient(120deg,#1a2024,#14171d);padding:15px;container-type:inline-size}
+            header,footer,section,form,aside{display:flex;align-items:center;gap:12px}
+            header,footer{justify-content:space-between}header{color:#c3fa68;font-weight:650;font-size:12px}
+            header span{display:flex;align-items:center;gap:8px}
+            header span:before{content:"";display:block;width:8px;height:8px;border:2px solid currentColor;transform:rotate(45deg)}
+            button{border:0;border-radius:10px;background:none;color:#c3cad5;font:inherit;cursor:pointer;padding:6px 2px}
+            button:focus-visible{outline:2px solid #c3fa68;outline-offset:2px}button:hover{color:white}
+            #close{font:22px/1 system-ui;padding:4px 8px}section{margin:8px 0 14px;overflow-wrap:anywhere}
+            .tile{width:32%;max-width:150px;flex-shrink:0;aspect-ratio:1.35;display:grid;place-items:center;background:radial-gradient(ellipse at 15% 10%,#495c37,transparent 90%),#16292d;border-radius:12px;overflow:hidden}
+            .tile svg,.tile img{grid-area:1/1}.tile img{width:100%;height:100%;object-fit:cover}.tile svg{width:65%}
+            strong{display:block;font-size:18px;line-height:1.2;letter-spacing:-.02em}small{font-size:12px;color:#a2acb9}
+            p{color:#c5ccd6;margin:6px 0 0;font-size:13px}footer{border-top:1px solid #ffffff16;padding-top:12px}
+            form button{background:#c3fa68;color:#101609!important;padding:9px 18px;font-weight:700;border-radius:22px}
+            form button:hover{background:#ddffa4}aside{flex-wrap:wrap;gap:6px;margin-top:10px}aside button{background:#262b34;padding:7px 10px}
+            @container(max-width:290px){section{display:block}.tile{display:none}form button{padding:9px 12px}}
+          </style><article>
+          <header><span></span><button id="close" type="button">×</button></header>
+          <section><div class="tile"><svg viewBox="0 0 100 80" fill="none" aria-hidden="true"><rect x="10" y="20" width="80" height="44" rx="16" stroke="#c3fa68" stroke-width="5"/><path d="M24 42h20m-10-10v20" stroke="#dfefdd" stroke-width="6"/><circle cx="64" cy="47" r="5" fill="#b9eb76"/><circle cx="76" cy="36" r="5" fill="#fff"/></svg></div><div><strong></strong><small></small><p></p></div></section>
+          <footer><button id="report" type="button" aria-expanded="false"></button>
+          <form method="post" target="_blank" rel="noopener"><input type="hidden" name="ticket"><input type="hidden" name="op" value="play"><input type="hidden" name="locale"><button type="submit"></button></form></footer>
+          <aside hidden></aside><div role="status"></div></article>`;
+          const q = (sel) => root.querySelector(sel);
+          q("header span").textContent = t.next;
+          q("#close").setAttribute("aria-label", t.close);
+          q("#close").onclick = clear;
+          q("strong").textContent = data.title;
+          q("small").textContent = [data.author, data.host]
+            .filter(Boolean)
+            .join(" · ");
+          q("p").textContent = data.summary;
+          if (data.image) {
+            const image = new Image();
+            image.alt = "";
+            image.referrerPolicy = "no-referrer";
+            image.onload = () => q(".tile").replaceChildren(image);
+            image.src = data.image;
+          }
+          ticket = q("[name=ticket]");
+          ticket.value = data.ticket;
+          q("[name=locale]").value = locale;
+          q("form").action = endpoint;
+          q("form button").textContent = t.play + " ↗";
+          q("form").onsubmit = () => {
+            if (busy) return false;
+            busy = true;
+            clearTimeout(timer);
+            timer = setTimeout(clear, 500);
+          };
+          const report = q("#report"),
+            menu = q("aside");
+          report.textContent = t.report;
+          report.onclick = () => {
+            menu.hidden = !menu.hidden;
+            report.setAttribute("aria-expanded", String(!menu.hidden));
+          };
+          for (const reason of ["broken", "content", "other"]) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = t[reason];
+            b.onclick = async () => {
+              if (busy) return;
+              busy = true;
+              clearTimeout(timer);
+              menu.hidden = true;
+              q("footer").hidden = true;
+              const ok = await call("report", reason).catch(() => null);
+              q("[role=status]").textContent = ok ? t.done : t.error;
+              timer = setTimeout(clear, 3500);
+            };
+            menu.append(b);
+          }
+          element.appendChild(host);
+        }
+        let waiting = false,
+          identity;
+        async function refresh() {
+          if (waiting || busy || abort.signal.aborted || document.hidden) return;
+          waiting = true;
+          clearTimeout(timer);
+          try {
+            const data = await call("offer");
+            if (busy || abort.signal.aborted) return;
+            const id = JSON.stringify([
+              data.title,
+              data.author,
+              data.host,
+              data.summary,
+              data.image,
+            ]);
+            if (!ticket) {
+              identity = id;
+              render(data);
+            } else if (id !== identity) return clear();
+            else ticket.value = data.ticket;
+            timer = setTimeout(refresh, 15000);
+          } catch {
+            if (!busy) clear();
+          } finally {
+            waiting = false;
+          }
+        }
+        document.addEventListener("visibilitychange", refresh);
+        refresh();
+        return clear;
+      },
+    };
+  })(service);
+  // END synced post-round renderer
+
+  // Only called by a game after completion. No score or player data is used.
+  function mountRecommendation(container, options) {
+    if (!(container instanceof HTMLElement)) return () => {};
+    const locale = typeof options?.locale === "string" ? options.locale : "";
+    try {
+      return partnerCards.mount(container, key, locale);
+    } catch {
+      // Unsupported DOM features must not prevent replay.
+      return () => {};
+    }
+  }
+
   window.JoyShuffle = Object.freeze({
     consent,
     get enabled() {
@@ -1175,6 +1364,7 @@
     feedback,
     mountFeedback,
     mountShare,
+    mountRecommendation,
   });
   if (read(".consent") === "yes") consent(true);
   window.dispatchEvent(new Event("joyshuffle:ready"));

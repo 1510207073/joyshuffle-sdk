@@ -27,7 +27,7 @@
 1. 认领成功后，打开[我的游戏](https://joyshuffle.com/zh/library?tab=works)，选择「SDK · 游戏统计」并启用。将验证标签替换为该作品的安装代码。不要在同一个标签上同时放置 `data-claim` 和 `data-install`。
 
 ```html
-<script async src="https://joyshuffle.com/sdk/joyshuffle-0.4.0.js" data-install="YOUR_INSTALL_ID"></script>
+<script async src="https://joyshuffle.com/sdk/joyshuffle-0.5.0.js" data-install="YOUR_INSTALL_ID"></script>
 ```
 
 2. 将该作品的 HTML 代码复制到游戏页面。每个安装 ID 只用于写入。请勿把登录凭据放到前端。
@@ -41,11 +41,11 @@
 - 时间由心跳估算，隐藏和闲置超过 90 秒时暂停。香港午夜重置，跨日对局可能未完成。用户同意后，浏览器保存授权选择和安装独立的每日随机标识。存储不可用时日 UV 可能偏低。事件只用于统计，不能用于支付、发奖或判断归属。
 - 看板展示近七天指标及最近 30 条私有留言。记录满 30 天后按计划清理。停用安装后旧代码失效，历史报告隐藏，重新启用将分配新 ID。移除代码和调用即可卸载。
 
-0.4.0 新增可选的战绩分享，局后反馈继续可用。已接入的 0.1.0 至 0.3.0 仍受支持。认领作品时请继续使用上面的 0.2.0 验证标签，无需 npm 或构建步骤。MIT 许可仅适用于本客户端库。联系 [JoyShuffle](mailto:contact@joyshuffle.com)。
+0.5.0 新增可选的游戏互荐，保留战绩分享和局后反馈。已接入的 0.1.0 至 0.4.0 仍受支持。认领作品时请继续使用上面的 0.2.0 验证标签，无需 npm 或构建步骤。MIT 许可仅适用于本客户端库。联系 [JoyShuffle](mailto:contact@joyshuffle.com)。
 
-## 可选的局后反馈 · 0.4.0
+## 可选的局后反馈 · 0.5.0
 
-在结算区添加下面的空容器。已加载上面的 0.4.0 托管脚本时无需重复引入。自行托管时，使用本包的 joyshuffle.js 和下面的脚本，填入已授权的安装 ID。
+在结算区添加下面的空容器。已加载上面的 0.5.0 托管脚本时无需重复引入。自行托管时，使用本包的 joyshuffle.js 和下面的脚本，填入已授权的安装 ID。
 
 ```html
 <div id="feedback"></div>
@@ -100,3 +100,37 @@ function onUndoRestartOrExit() {
 - 默认主题 arcade。五子棋使用 theme 为 gomoku，按 15×15 棋盘、黑先和总手数计算。双人 local 使用 black、white 或 draw，人机 computer 使用 win、loss 或 draw，平局须为 225 手。
 - 再次挂载会替换旧入口，参数无效不显示。重开、悔棋或退出前调用返回的清理函数。异步加载可参考作者面板生成的代码，监听 joyshuffle:ready 并在重开时取消等待。
 - 玩家预览战绩和对应语言的 JoyShuffle 详情链接，主动选择复制、系统分享或下载 PNG。组件不依赖统计授权，不向服务器上传战绩。只传公开游戏名，不传玩家昵称、标识、棋谱、答案或私密留言。分数由游戏提供，平台不验证成绩或确认送达。
+
+## 可选的游戏互荐
+
+两位作者分别在[我的游戏](https://joyshuffle.com/zh/library?tab=works) → SDK → 游戏互荐中加入。一方邀请，另一方同意后才会生效。添加代码不会自动报名，双方随时可退出。
+
+只加载一次 0.5.0 安装脚本。原来使用独立 round-picks.js 的作品需替换旧脚本和挂载代码。将容器放在「再来一局」按钮之外，正常结算后调用 `showPick()`。重开、悔棋、切换模式、中断或卸载前调用 `clearPick()`。互荐与统计同意互相独立。
+
+```html
+<div id="joy-pick"></div>
+<script>
+let stopPick;
+function clearPick() {
+  window.removeEventListener("joyshuffle:ready", showPick);
+  stopPick?.();
+  stopPick = undefined;
+}
+function showPick() {
+  clearPick();
+  if (!window.JoyShuffle) {
+    window.addEventListener("joyshuffle:ready", showPick, { once: true });
+    return;
+  }
+  stopPick = window.JoyShuffle.mountRecommendation?.(
+    document.getElementById("joy-pick"),
+    { locale: document.documentElement.lang }
+  );
+}
+window.addEventListener("pagehide", clearPick);
+</script>
+```
+
+可选语言跟随页面或浏览器，支持与站点一致的 11 种语言，未知语言回退至英语。互荐请求使用安装标识和语言，不携带分数、棋谱、私密反馈或玩家标识。卡片可见时每 15 秒复核一次。没有合适的作品或请求失败时，容器保持为空。玩家可以关闭、举报或点击「去玩」。跳转前服务端再次检查资格，去玩点击和实际开局分开统计。
+
+自行托管时需要设置 `data-endpoint="https://joyshuffle.com"`。若网站配置了内容安全策略，请允许连接 JoyShuffle 和向该域提交表单。保持已验证的游戏来源不变。
