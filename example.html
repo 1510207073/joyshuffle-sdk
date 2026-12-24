@@ -14,8 +14,14 @@
 <label><input type="checkbox" id="opt" disabled>Allow analytics</label>
 <button id="play">Start round</button>
 <button id="end" disabled>Finish round</button>
-<form id="suggest"><label>Private message to the creator, stored for 30 days. Leave out personal information.
-<input required maxlength="500"></label><button>Send feedback</button></form>
+<label>Question <select id="question">
+<option value="start">Getting started</option>
+<option value="difficulty">Difficulty</option>
+<option value="controls">Controls</option>
+<option value="free">Free text</option>
+</select></label>
+<label><input type="checkbox" id="brand"> Show JoyShuffle link</label>
+<div id="feedback"></div>
 <p id="info" role="status">Waiting for SDK</p>
 <script>
 const opt = document.querySelector('#opt'), info = document.querySelector('#info');
@@ -26,7 +32,19 @@ window.addEventListener('joyshuffle:ready', () => {
 });
 opt.onchange = () => window.JoyShuffle?.consent(opt.checked);
 const startButton = document.querySelector('#play'), endButton = document.querySelector('#end');
+let dispose;
+function mountIfFinished() {
+  if (!finished) return;
+  dispose = window.JoyShuffle?.mountFeedback?.(document.querySelector('#feedback'), {
+    prompt: document.querySelector('#question').value,
+    branding: document.querySelector('#brand').checked
+  });
+}
+let finished = false;
+window.addEventListener("joyshuffle:ready", mountIfFinished);
 startButton.onclick = () => {
+  finished = false;
+  dispose?.();
   startButton.disabled = true;
   endButton.disabled = false;
   window.JoyShuffle?.gameStart({mode:'solo'});
@@ -35,14 +53,11 @@ endButton.onclick = () => {
   startButton.disabled = false;
   endButton.disabled = true;
   window.JoyShuffle?.gameEnd({result:'win'});
-};
-document.querySelector('#suggest').onsubmit = async event => {
-  event.preventDefault();
-  const sent = await window.JoyShuffle?.feedback(event.target.querySelector('input').value);
-  info.textContent = sent ? 'Sent' : 'Could not send';
+  finished = true;
+  mountIfFinished();
 };
 </script>
-<!-- Uncomment only after replacing YOUR_INSTALL_ID with the installation ID.
+<!-- Uncomment only after replacing YOUR_INSTALL_ID with your authorized installation ID.
 <script async src="./joyshuffle.js" data-install="YOUR_INSTALL_ID" data-endpoint="https://joyshuffle.com"></script>
 -->
 </body>

@@ -27,7 +27,7 @@
 1. 认领成功后，打开[我的游戏](https://joyshuffle.com/zh/library?tab=works)，选择「SDK · 游戏统计」并启用。将验证标签替换为该作品的安装代码。不要在同一个标签上同时放置 `data-claim` 和 `data-install`。
 
 ```html
-<script async src="https://joyshuffle.com/sdk/joyshuffle-0.2.0.js" data-install="YOUR_INSTALL_ID"></script>
+<script async src="https://joyshuffle.com/sdk/joyshuffle-0.3.0.js" data-install="YOUR_INSTALL_ID"></script>
 ```
 
 2. 将该作品的 HTML 代码复制到游戏页面。每个安装 ID 只用于写入。请勿把登录凭据放到前端。
@@ -41,4 +41,34 @@
 - 时间由心跳估算，隐藏和闲置超过 90 秒时暂停。香港午夜重置，跨日对局可能未完成。用户同意后，浏览器保存授权选择和安装独立的每日随机标识。存储不可用时日 UV 可能偏低。事件只用于统计，不能用于支付、发奖或判断归属。
 - 看板展示近七天指标及最近 30 条私有留言。记录满 30 天后按计划清理。停用安装后旧代码失效，历史报告隐藏，重新启用将分配新 ID。移除代码和调用即可卸载。
 
-0.2.0 增加作品认领，已接入的 0.1.0 仍然可用，无需 npm 或构建步骤。MIT 许可仅适用于本客户端库。联系 [JoyShuffle](mailto:contact@joyshuffle.com)。
+0.3.0 新增可选的局后反馈组件，仍支持已接入的 0.1.0 和 0.2.0。认领作品时请继续使用上面的 0.2.0 验证标签，无需 npm 或构建步骤。MIT 许可仅适用于本客户端库。联系 [JoyShuffle](mailto:contact@joyshuffle.com)。
+
+## 可选的局后反馈 · 0.3.0
+
+在结算区添加下面的空容器。已加载上面的 0.3.0 托管脚本时无需重复引入。自行托管时，使用本包的 joyshuffle.js 和下面的脚本，填入已授权的安装 ID。
+
+```html
+<div id="feedback"></div>
+<script async src="./joyshuffle.js" data-install="YOUR_INSTALL_ID"
+        data-endpoint="https://joyshuffle.com"></script>
+```
+
+```js
+let dispose;
+function onFinished() {
+  dispose = window.JoyShuffle?.mountFeedback?.(
+    document.getElementById("feedback"),
+    { prompt: "difficulty", branding: false }
+  );
+}
+function onRestartOrExit() {
+  dispose?.();
+}
+```
+
+只在正常结算时调用 onFinished，不依赖 gameEnd 或统计授权。若脚本还未加载，在 joyshuffle:ready 时先检查结算画面是否仍在，参见[最小示例](example.html)。悔棋、重开或离开时调用 onRestartOrExit。同一容器重复挂载会替换旧入口。脚本不可用时保留重开和原有操作。
+
+- 问题可选上手 start、操作 controls、难度 difficulty、自由留言 free（默认）。locale 默认取页面语言，支持 en、zh、it、nl、ja、hu、es、fr、de、ko、tr，未知语言回退英语。
+- branding 默认关闭。设为 true 时显示可选的 JoyShuffle 链接，不自动跳转。容器可通过 --joy-accent 调整强调色。如站点限制内联样式，给脚本提供同时允许样式的 nonce。
+- 玩家主动发送才提交私密留言。回答与预设问题、换行合计最多 500 个 UTF-16 代码单元，自由留言仅发送回答。可在提交前预览完整内容，无须重复调用 feedback()。
+- 仅 HTTP 204 确认成功。请求失败时不确定是否送达，草稿保留至关闭或卸载，不自动重试。移除组件时调用清理函数并删除挂载调用。

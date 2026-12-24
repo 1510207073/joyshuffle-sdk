@@ -9,6 +9,16 @@ export interface JoyShuffleSDK {
   gameEnd(options?: {
     result?: "win" | "loss" | "draw" | "black" | "white" | "abort";
   }): void;
+  /** Attach at normal round end. Call the returned function before restarting. */
+  mountFeedback(
+    container: HTMLElement,
+    options?: {
+      prompt?: "start" | "controls" | "difficulty" | "free";
+      /** Defaults to the document language, with English fallback. */
+      locale?: string;
+      branding?: boolean;
+    },
+  ): () => void;
   feedback(message: string): Promise<boolean>;
 }
 declare global {

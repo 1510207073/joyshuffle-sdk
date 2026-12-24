@@ -29,7 +29,7 @@ Use the official script URL for SDK verification. Claim mode does not collect an
 3. Put the snippet on the game page. Replace the placeholder below with your own installation ID. Use the ready event for asynchronously loaded code. No analytics are collected by default.
 
 ```html
-<script async src="https://joyshuffle.com/sdk/joyshuffle-0.2.0.js"
+<script async src="https://joyshuffle.com/sdk/joyshuffle-0.3.0.js"
         data-install="YOUR_INSTALL_ID"></script>
 ```
 
@@ -64,6 +64,36 @@ See [types](joyshuffle.d.ts) for supported modes and results. Wait for `window.J
 - Explain the data collection to players, offer withdrawal, and request feedback separately. The SDK does not capture moves, keystrokes or page URLs in event bodies. No third-party cookies are sent with the event request.
 - Disable the installation in My games to stop writes and hide its reports. Re-enabling creates a new ID. Remove the snippet and hooks to uninstall. Keep a copy of your prior release to roll back.
 
-## Release 0.2.0
+## Release 0.3.0
 
-Adds optional site verification. Existing 0.1.0 installations remain supported. No build or npm package required. Download the tagged files or use the versioned script. The MIT license covers this client library. The hosted analytics service and games are separate. [Contact](mailto:contact@joyshuffle.com)
+Adds an optional feedback prompt at the end of a round. Existing 0.1.0 and 0.2.0 installations remain supported. Keep the 0.2.0 verification tag shown above for claims. No build or npm package required. Download the tagged files or use the versioned script. The MIT license covers this client library. The hosted analytics service and games are separate. [Contact](mailto:contact@joyshuffle.com)
+
+## Optional end-of-round feedback · 0.3.0
+
+Load the 0.3.0 installation script above once. For self-hosting, use the bundled joyshuffle.js and the example below instead. Add the empty container to your results screen in either case.
+
+```html
+<div id="feedback"></div>
+<script async src="./joyshuffle.js" data-install="YOUR_INSTALL_ID"
+        data-endpoint="https://joyshuffle.com"></script>
+```
+
+```js
+let dispose;
+function onFinished() {
+  dispose = window.JoyShuffle?.mountFeedback?.(
+    document.getElementById("feedback"),
+    { prompt: "difficulty", branding: false }
+  );
+}
+function onRestartOrExit() {
+  dispose?.();
+}
+```
+
+Call onFinished after normal completion only, independently of gameEnd or analytics consent. If loading asynchronously, also check whether the result is still visible on joyshuffle:ready, as in [the example](example.html). Dispose before undo, replay or navigation. Remounting in the same container replaces its previous entry. Keep restart available even if the SDK fails to load.
+
+- Choose start, controls, difficulty or free (default). Pass locale to override the document language. Supported languages are en, zh, it, nl, ja, hu, es, fr, de, ko and tr. Unsupported locales fall back to English.
+- Branding is off by default. Set branding to true for an optional JoyShuffle link. No automatic navigation. For a custom accent, set --joy-accent on the container. If your CSP requires a nonce for styles, include a permitted nonce on the script.
+- Only a deliberate submission sends private feedback. A preset question and newline count toward the 500 UTF-16 unit limit. Free text sends just the answer. The preview shows the exact message. Do not call feedback() again for the same message.
+- Delivery is confirmed only on HTTP 204. A failed request may have arrived. The draft stays until closed or removed and is never retried automatically. To remove the entry, call the disposer and remove the mount calls.
